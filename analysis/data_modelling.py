@@ -58,6 +58,34 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
     return final_df
 
 
+def get_property_rights(df: pd.DataFrame, country_to_continent: dict) -> dict:
+    # --- Add continent column from lookup dictionary ---
+    df["continent"] = df["country"].map(country_to_continent)
+
+    # --- Filter European countries ---
+    europe_df = df[df["continent"] == "Europe"]
+
+    # --- Required columns ---
+    required = ["country", "property_rights", "overall_score"]
+
+    for col in required:
+        if col not in europe_df.columns:
+            raise ValueError(f"Missing required column: {col}")
+
+    # --- Build shared data structure ---
+    result = {}
+
+    for _, row in europe_df.iterrows():
+        country = row["country"]
+
+        result[country] = {
+            "property_rights": row["property_rights"],
+            "overall_score": row["overall_score"]
+        }
+
+    return result
+
+
 
 
 

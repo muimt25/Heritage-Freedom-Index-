@@ -1,10 +1,7 @@
 # main.py is for calling all modules and visualizing all the analysis on the dashboard
-
 import pandas as pd
-from tabulate import tabulate
-
-
 import analysis.data_modelling as dm
+from tabulate import tabulate
 
 dataset = pd.read_csv("data/economic_freedom.csv")
 
