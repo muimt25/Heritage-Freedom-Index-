@@ -56,5 +56,3 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
     final_df = pd.DataFrame(countries)
 
     return final_df
-
-print('hello atif')
