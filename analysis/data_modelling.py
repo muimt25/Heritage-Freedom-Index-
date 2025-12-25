@@ -11,7 +11,7 @@ def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.Data
     df.columns = [col.strip().lower().replace(" ", "_") for col in df.columns]
 
     # --- Drop the unwanted the columns ---
-    for col in ["judicial_effectiveness", "fiscal_health"]:
+    for col in ["judicial_effectiveness", "fiscal_health", "property_rights", "government_integrity", "judicial_effectiveness", "business_freedom", "labor_freedom", "monetary_freedom", "trade_freedom", "investment_freedom", "financial_freedom"]:
         if col in df.columns:
             df = df.drop(columns=[col])
 
@@ -57,7 +57,32 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
 
     return final_df
 
+def government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Selects and returns the government-size related indicators for cluster analysis.
+    """
+    return df[
+    [
+        "country",
+        "index_year",
+        "government_spending",
+        "tax_burden",
+    ]
+    ].copy()
 
+def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Standardizes government-size indicators using z-score normalization.
+    """
+
+    df_std = df.copy()
+
+    for col in ["government_spending", "tax_burden"]:
+        mean = df_std[col].mean()
+        std = df_std[col].std()
+        df_std[col] = (df_std[col] - mean) / std
+
+    return df_std
 
 
 
