@@ -1,12 +1,133 @@
 # main.py is for calling all modules and visualizing all the analysis on the dashboard
+import dash
 import pandas as pd
+from dash import html
+from helper import ax_to_base64_uri
+import analysis.analysis_rq1 as rq1
 import analysis.data_modelling as dm
-from tabulate import tabulate
+import dash_bootstrap_components as dbc
 
-dataset = pd.read_csv("data/economic_freedom.csv")
+PATH = "data/economic_freedom.csv"
 
+# Loading and cleaning dataset
+dataset = pd.read_csv(PATH)
 dataset = dm.clean_heritage_dataset(dataset)
 
-print(tabulate(dataset, headers="keys", tablefmt="psql"))
+# Adding region column for RQ 1
+dataset = dm.add_region_column(dataset)
 
-print(dataset.count())
+# Building the RQ interface dataframe
+rq_df = dm.get_rq_property_rights_df(dataset)
+
+# Overall regression (all regions pooled)
+overall_ax = rq1.plot_regression(
+    rq_df,
+    "Overall: Property Rights vs Economic Development (Overall Score)"
+)
+overall_img = ax_to_base64_uri(overall_ax)
+
+# Region-specific visuals
+regions = sorted([r for r in rq_df["region"].unique() if r != "Unknown"])
+
+region_cards = []
+for region in regions:
+    region_df = rq_df[rq_df["region"] == region].copy()
+
+    # skip very small regions to avoid noisy/invalid charts
+    if len(region_df) < 10:
+        continue
+
+    # Regression per region
+    ax1 = rq1.plot_regression(region_df, f"{region}: Regression")
+    img_reg = ax_to_base64_uri(ax1)
+
+    # Heatmap for country pair correlations
+    ax2 = rq1.plot_country_pair_heatmap_property_rights(
+        region_df,
+        f"{region}: Country Pair Correlation Heatmap (Property Rights)"
+    )
+    img_heat = ax_to_base64_uri(ax2)
+
+    # Evolution for yearly correlation within region
+    ax3 = rq1.plot_yearly_correlation_evolution(
+        region_df,
+        f"{region}: Evolution of Correlation Over Time"
+    )
+    img_evo = ax_to_base64_uri(ax3)
+
+    # Build a Bootstrap card block for this region
+    region_cards.append(
+        dbc.Card(
+            dbc.CardBody(
+                [
+                    html.H2(region, className="text-primary"),
+                    html.H4("Regression (Strength)", className="mt-3"),
+                    html.Img(src=img_reg, style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"}),
+
+                    html.H4("Heatmap (Pairwise Country Correlations)", className="mt-4"),
+                    html.Img(src=img_heat, style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"}),
+
+                    html.H4("Evolution (Yearly Correlation)", className="mt-4"),
+                    html.Img(src=img_evo, style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"}),
+                ]
+            ),
+            className="mb-4 shadow-sm",
+        )
+    )
+
+# Dashboard
+dashboard_title = "Economic Freedom Index Dashboard"
+
+title_rq1 = "RQ1: How strongly are property rights linked to economic development across countries?"
+text_rq1 = (
+    "Measuring the 'strength' using  linear regression (R² and slope) and Pearson correlation (r). "
+    "Presented: An overall regression for all countries and then for each region: "
+    "a regression plot, a pairwise country-correlation heatmap (Property Rights over time), "
+    "and a time-evolution plot of yearly correlation within the region."
+)
+
+# Initializing the Dash app
+app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
+
+app.layout = dbc.Container(
+    [
+        # Dashboard Title
+        html.H1(dashboard_title, className="text-center my-4"),
+
+        # Research Question 1 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq1, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq1, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+
+        # All Regions
+        dbc.Row(
+            dbc.Col(html.H4("Overall (All Regions): Regression", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                html.Img(
+                    src=overall_img,
+                    style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # Region blocks
+        html.H3("Regional Breakdown", className="text-center text-primary mb-3"),
+        dbc.Row(dbc.Col(region_cards, width=12)),
+    ],
+    fluid=True,
+)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
