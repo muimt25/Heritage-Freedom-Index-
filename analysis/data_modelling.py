@@ -60,8 +60,8 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
 # Helper functions for each RQ:
 
 def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
-   # Added a 'region' column using countryinfo's region field (Europe, Asia, Americas, Africa, Oceania).
 
+   # Added a 'region' column using countryinfo's region field (Europe, Asia, Americas, Africa, Oceania).
     from countryinfo import CountryInfo
 
     # small fixes for common naming differences
@@ -98,8 +98,8 @@ def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def get_rq_property_rights_df(df: pd.DataFrame) -> pd.DataFrame:
+
    # Minimal dataframe interface for the RQ: country, region, index_year, property_rights, overall_score
-   
     required = ["country", "index_year", "property_rights", "overall_score", "region"]
     for col in required:
         if col not in df.columns:

@@ -14,10 +14,10 @@ dataset = pd.read_csv(PATH)
 dataset = dm.clean_heritage_dataset(dataset)
 
 # Adding region column for RQ 1
-dataset = dm.add_region_column(dataset)
+rq1_dataset = dm.add_region_column(dataset)
 
 # Building the RQ interface dataframe
-rq_df = dm.get_rq_property_rights_df(dataset)
+rq_df = dm.get_rq_property_rights_df(rq1_dataset)
 
 # Overall regression (all regions pooled)
 overall_ax = rq1.plot_regression(
