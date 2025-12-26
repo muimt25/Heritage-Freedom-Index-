@@ -68,15 +68,14 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
 
     regional_summary["overall_score"] = regional_summary["overall_score"].round(2)  ## rounding to 2 decimals for ease
 
-    # Crreating a bar chart showing average scores by region
+    # # Crreating a bar chart showing average scores by region
     fig = px.bar(
         regional_summary,
         x="region",
         y="overall_score",
         color="region",
-        color_discrete_sequence=px.colors.qualitative.Pastel,
         text="overall_score",
-        title="Average Economic Freedom Score by Region (2005–2025)",
+        title="RQ 4 (Ghana): Are there noticeable regional or continental patterns in overall economic freedom scores?",
         labels={
             "region": "Region",
             "overall_score": "Average Score"
@@ -87,3 +86,4 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
     fig.update_traces(textposition="outside")                     ## shows values above bars
 
     return fig
+
