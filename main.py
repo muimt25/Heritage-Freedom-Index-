@@ -1,116 +1,68 @@
 # main.py is for calling all modules and visualizing all the analysis on the dashboard
 
 import pandas as pd
-#from tabulate import tabulate
-
-import analysis.data_modelling as dm
 
 
-dataset = pd.read_csv("data/economic_freedom.csv")
-
-dataset = dm.clean_heritage_dataset(dataset)
-
-#print(tabulate(dataset, headers="keys", tablefmt="psql"))
-
-#print(dataset.count())
-
-
-##sharmin
 import dash
 from dash import dcc, html
 import dash_bootstrap_components as dbc
-import pandas as pd
-
 import analysis.data_modelling as dm
 import analysis.sharmin_analysis as rq
 
 
-# Load and clean dataset
+
+# -------------------- Load & Prepare Data --------------------
 df = pd.read_csv("data/economic_freedom.csv")
 df = dm.clean_heritage_dataset(df)
-df = dm.prepare_integrity_rule_of_law_df(df)
-df_corr = dm.prepare_integrity_rule_of_law_df(df)
-
+df = dm.add_region_mapping(df)
+df_region = dm.aggregate_by_region_year(df)
 #prepare RQ dataset
 df_rq = dm.prepare_integrity_rule_of_law_df(df)
 
 
+# -------------------- Computations --------------------
+df_corr_region = rq.compute_region_correlation(df_region)
+avg_corr = df_corr_region["correlation"].mean()
 
-# 2. COMPUTATIONS
-# --------------------------------------------------
+numerical_results = rq.summarize_numerical_results(df_region)
 
-# Yearly correlation (2005–2025)
-yearly_corr_df = rq.compute_yearly_correlation(df_rq)
-avg_yearly_corr = yearly_corr_df["correlation"].mean()
-
-# Country-wise correlation computation
-country_corr_df = rq.compute_countrywise_correlation(df_rq)
-avg_corr = country_corr_df["correlation"].mean()
-print("Country-wise Correlation:")
-print(country_corr_df.head())
-print(avg_corr)
+print("Overall Correlation:", numerical_results["overall_correlation"])
+print("\nRegional Means:")
+print(numerical_results["region_means"])
 
 
 
 
+# -------------------- Figures --------------------
+fig_bar = rq.plot_region_correlation_bar(df_corr_region)
+fig_trend = rq.plot_region_trends(df_region)
+fig_scatter = rq.plot_scatter_region(df_region)
+fig_heatmap = rq.plot_heatmap_region(df_region)
 
-
-# --------------------------------------------------
-# 3. FIGURES
-# --------------------------------------------------
-
-
-fig_heatmap = rq.plot_heatmap(df_rq)
-fig_scatter = rq.plot_scatter(df_rq)
-fig_country_corr = rq.plot_countrywise_correlation(df_rq)
-fig_trend = rq.plot_yearly_trends(df_rq)
-
-fig_yearly_corr = rq.plot_yearly_correlation(df_rq)
-
-
-
-# --------------------------------------------------
-# 4. DASH APP
-# --------------------------------------------------
-# Initialize Dash app
+# -------------------- Dash App --------------------
 app = dash.Dash(__name__, external_stylesheets=[dbc.themes.BOOTSTRAP])
 
-app.layout = dbc.Container(
-    [
-        html.H1(
-            "Government Integrity and Rule of Law",
-            className="text-center my-4"
-        ),
+app.layout = dbc.Container([
+    html.H1(
+        "Government Integrity vs Rule of Law",
+        className="text-center my-4"
+    ),
 
-        html.P(
-            "This dashboard explores the relationship between government integrity "
-            "and the rule of law within the Heritage Economic Freedom Index using "
-            "multiple statistical and graphical approaches.",
-            className="text-center lead"
-        ),
-        html.H4(
-            f"Average Country-wise Correlation: {avg_corr:.2f}",
-            className="text-center text-success my-3"
-        ),
+    html.H4(
+        f"Average Regional Correlation: {avg_corr:.2f}",
+        className="text-center text-success mb-4"
+    ),
 
-        dcc.Graph(figure=fig_heatmap),
-        dcc.Graph(figure=fig_scatter),
-        dcc.Graph(figure=fig_country_corr),
-        dcc.Graph(figure=fig_trend),
-        dcc.Graph(figure=fig_yearly_corr),
+    dcc.Graph(figure=fig_bar),
+    dcc.Graph(figure=fig_trend),
+    dcc.Graph(figure=fig_scatter),
+    dcc.Graph(figure=fig_heatmap),
 
-    ],
-    fluid=True
-)
+], fluid=True)
 
-# --------------------------------------------------
-# 5. RUN SERVER
-# --------------------------------------------------
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
 
 
 
