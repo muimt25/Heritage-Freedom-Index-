@@ -57,6 +57,32 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
 
     return final_df
 
+def government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Selects and returns the government-size related indicators for cluster analysis.
+    """
+    return df[
+    [
+        "country",
+        "index_year",
+        "government_spending",
+        "tax_burden",
+    ]
+    ].copy()
+
+def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Standardizes government-size indicators using z-score normalization.
+    """
+
+    df_std = df.copy()
+
+    for col in ["government_spending", "tax_burden"]:
+        mean = df_std[col].mean()
+        std = df_std[col].std()
+        df_std[col] = (df_std[col] - mean) / std
+
+    return df_std
 def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
     """
     Prepares dataset for RQ analysis.
