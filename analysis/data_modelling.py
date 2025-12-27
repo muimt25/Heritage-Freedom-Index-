@@ -83,6 +83,7 @@ def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
         df_std[col] = (df_std[col] - mean) / std
 
     return df_std
+
 def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
     """
     Prepares dataset for RQ analysis.

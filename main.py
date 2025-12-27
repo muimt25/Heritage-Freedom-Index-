@@ -7,6 +7,8 @@ import analysis.analysis_rq1 as rq1
 import analysis.data_modelling as dm
 import dash_bootstrap_components as dbc
 
+import analysis.analysis_rq2 as rq2
+
 import analysis.analysis_rq3 as rq3
 
 from dash import dcc  # you need this for dcc.Graph
@@ -14,7 +16,6 @@ import analysis.analysis_rq4 as rq4
 
 import matplotlib.pyplot as plt
 import analysis.analysis_rq5 as rq5
-
 
 
 PATH = "data/economic_freedom.csv"
@@ -92,6 +93,15 @@ for region in regions:
             className="mb-4 shadow-sm",
         )
     )
+
+#RQ2 figures
+clustered = rq2.run_kmeans_government_size(dataset, k=3)
+clustered_named = rq2.name_clusters(clustered)
+fig_rq2 = rq2.plot_kmeans_clusters(clustered_named)
+rq2_plot_id = "government-size-clusters"
+
+title_rq2 = rq2.title_rq2
+text_rq2 = rq2.text_rq2
 
 #RQ3 figures
 # Load & Prepare Data --------------------
@@ -205,6 +215,27 @@ app.layout = dbc.Container(
         # Region blocks
         html.H3("Regional Breakdown", className="text-center text-primary mb-3"),
         dbc.Row(dbc.Col(region_cards, width=12)),
+
+        # Research Question 2 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq2, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq2, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    id=rq2_plot_id,
+                    figure=fig_rq2,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
 
         # Research Question 3 header
         dbc.Row(
