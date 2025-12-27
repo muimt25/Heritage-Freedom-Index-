@@ -1,5 +1,7 @@
 
-"""                              Are there noticeable regional or continental patterns in overall economic freedom scores?                                """
+"""
+Are there noticeable regional or continental patterns in overall economic freedom scores?
+"""
 
 """ 
 Method:
@@ -75,7 +77,7 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
         y="overall_score",
         color="region",
         text="overall_score",
-        title="RQ 4 (Ghana): Are there noticeable regional or continental patterns in overall economic freedom scores?",
+        title="Regional Patterns",
         labels={
             "region": "Region",
             "overall_score": "Average Score"

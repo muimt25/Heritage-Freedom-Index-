@@ -10,18 +10,22 @@ import dash_bootstrap_components as dbc
 import matplotlib.pyplot as plt
 import analysis.analysis_rq5 as rq5
 
+from dash import dcc  # you need this for dcc.Graph
+import analysis.analysis_rq4 as rq4
+
 PATH = "data/economic_freedom.csv"
 
 # Loading and cleaning dataset
 dataset = pd.read_csv(PATH)
 dataset = dm.clean_heritage_dataset(dataset)
 
-# Adding region column for RQ 1
+# Adding region column for RQ 1 and RQ5
 rq1_dataset = dm.add_region_column(dataset)
 
 # Building the RQ interface dataframe
 rq_df = dm.get_rq_property_rights_df(rq1_dataset)
 
+# RQ1 figures
 # Overall regression (all regions pooled)
 overall_ax = rq1.plot_regression(
     rq_df,
@@ -85,6 +89,11 @@ for region in regions:
         )
     )
 
+# RQ4 figures (Plotly)
+fig_rq4 = rq4.plot_regional_patterns(dataset)
+rq4_plot_id = "rq4-regional-patterns"
+
+# RQ5 figures
 ax_line, ax_heat = rq5.analyze_and_visualize(rq1_dataset)
 
 img_line = ax_to_base64_uri(ax_line)
@@ -104,6 +113,9 @@ text_rq1 = (
     "a regression plot, a pairwise country-correlation heatmap (Property Rights over time), "
     "and a time-evolution plot of yearly correlation within the region."
 )
+
+title_rq4 = "RQ4: Are there noticeable regional or continental patterns in overall economic freedom scores?"
+text_rq4 = "Mapping each country to its Heritage region, then compute the mean overall score per region and visualize it as a bar chart."
 
 title_rq5 = "RQ5: How have key components of economic freedom evolved over time across regions?"
 text_rq5 = (
@@ -165,6 +177,31 @@ app.layout = dbc.Container(
         # Region blocks
         html.H3("Regional Breakdown", className="text-center text-primary mb-3"),
         dbc.Row(dbc.Col(region_cards, width=12)),
+
+        # Research Question 4 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq4, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq4, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    id=rq4_plot_id,
+                    figure=fig_rq4,
+                    style={
+                        "border": "1px solid #ddd",
+                        "borderRadius": "8px",
+                        "padding": "10px",
+                    },
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
 
         # Research Question 5 header
         dbc.Row(
