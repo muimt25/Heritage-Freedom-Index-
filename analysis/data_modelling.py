@@ -4,21 +4,21 @@ import numpy as np
 
 def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.DataFrame:
 
-    # --- Removing the duplicates ---
+    # Removing the duplicates
     df = df.drop_duplicates()
 
-    # --- Normalizing columns names ---
+    # Normalizing columns names
     df.columns = [col.strip().lower().replace(" ", "_") for col in df.columns]
 
-    # --- Drop the unwanted the columns ---
-    for col in ["judicial_effectiveness", "fiscal_health", "property_rights", "government_integrity", "judicial_effectiveness", "business_freedom", "labor_freedom", "monetary_freedom", "trade_freedom", "investment_freedom", "financial_freedom"]:
+    # Drop the unwanted the columns
+    for col in ["judicial_effectiveness", "fiscal_health"]:
         if col in df.columns:
             df = df.drop(columns=[col])
 
-    # --- Removing countries with very high missingness ---
+    # Removing countries with very high missingness
     df = df.dropna()
 
-    # --- Using zero tracker to filter out dataset more:
+    # Using zero tracker to filter out dataset more:
     zero_sum = track_zero_values(df)
     year_count = zero_sum["total_years"].max()
 
