@@ -1,8 +1,7 @@
 # In this file we will be cleaning and modelling the dataset for further analysis
-
-
 import pandas as pd
 import numpy as np
+
 def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.DataFrame:
 
     # Removing the duplicates
@@ -81,6 +80,7 @@ def aggregate_by_region_year(df: pd.DataFrame) -> pd.DataFrame:
         })
         .reset_index()
     )
+
 # Helper functions for each RQ:
 
 def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
