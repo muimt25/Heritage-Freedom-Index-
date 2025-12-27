@@ -4,7 +4,7 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from scipy.stats import linregress
+from scipy.stats import linregress, alpha
 
 
 def regression_strength(df: pd.DataFrame) -> dict:
@@ -35,8 +35,8 @@ def plot_regression(df: pd.DataFrame, title: str):
         data=df,
         x="property_rights",
         y="overall_score",
-        scatter_kws={"s": 25},
-        line_kws={"linewidth": 2},
+        scatter_kws={"s": 20, "alpha": 0.5},
+        line_kws={"color": "red", "linewidth": 2},
     )
 
     ax.set_title(f"{title}\n(r={stats['r']:.3f}, R²={stats['r2']:.3f}, slope={stats['slope']:.3f})")
@@ -46,6 +46,24 @@ def plot_regression(df: pd.DataFrame, title: str):
     plt.tight_layout()
     return ax
 
+def plot_region_pair_heatmap_property_rights(df: pd.DataFrame, title: str):
+    # Heatmap of pairwise region correlations (Property Rights over time)
+    # Each cell = correlation between two regions' time series within the full dataset
+
+    pivot = df.pivot_table(
+        index="index_year",
+        columns="region",
+        values="property_rights",
+        aggfunc="mean"
+    )
+
+    corr = pivot.corr(min_periods=2)
+
+    plt.figure(figsize=(9, 7))
+    ax = sns.heatmap(corr, cmap="coolwarm", center=0, square=True, linewidths=.5)
+    ax.set_title(title)
+    plt.tight_layout()
+    return ax
 
 def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: str):
 
@@ -61,7 +79,7 @@ def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: st
     corr = pivot.corr(min_periods=2)
 
     plt.figure(figsize=(10, 8))
-    ax = sns.heatmap(corr, cmap="vlag", center=0, square=True)
+    ax = sns.heatmap(corr, cmap="coolwarm", center=0, square=True, linewidths=.5)
     ax.set_title(title)
     plt.tight_layout()
     return ax
@@ -82,7 +100,7 @@ def plot_yearly_correlation_evolution(df_region: pd.DataFrame, title: str):
     out = pd.DataFrame(rows).sort_values("index_year")
 
     plt.figure(figsize=(8, 4))
-    ax = sns.lineplot(data=out, x="index_year", y="r", marker="o")
+    ax = sns.lineplot(data=out, x="index_year", y="r", marker="o", linewidth=2, color="DarkBlue")
     ax.set_title(title)
     ax.set_xlabel("Index Year")
     ax.set_ylabel("Correlation r (Property Rights vs Overall Score)")

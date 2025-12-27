@@ -7,6 +7,9 @@ import analysis.analysis_rq1 as rq1
 import analysis.data_modelling as dm
 import dash_bootstrap_components as dbc
 
+import matplotlib.pyplot as plt
+import analysis.analysis_rq5 as rq5
+
 PATH = "data/economic_freedom.csv"
 
 # Loading and cleaning dataset
@@ -25,6 +28,13 @@ overall_ax = rq1.plot_regression(
     "Overall: Property Rights vs Economic Development (Overall Score)"
 )
 overall_img = ax_to_base64_uri(overall_ax)
+
+# Region pair heatmap (all regions)
+ax_regions = rq1.plot_region_pair_heatmap_property_rights(
+    rq_df[rq_df["region"] != "Unknown"],
+    "Region Pair Correlation Heatmap (Property Rights)"
+)
+img_regions = ax_to_base64_uri(ax_regions)
 
 # Region-specific visuals
 regions = sorted([r for r in rq_df["region"].unique() if r != "Unknown"])
@@ -75,6 +85,15 @@ for region in regions:
         )
     )
 
+ax_line, ax_heat = rq5.analyze_and_visualize(rq1_dataset)
+
+img_line = ax_to_base64_uri(ax_line)
+plt.close(ax_line.figure)
+
+img_heat = ax_to_base64_uri(ax_heat)
+plt.close(ax_heat.figure)
+
+
 # Dashboard
 dashboard_title = "Economic Freedom Index Dashboard"
 
@@ -84,6 +103,13 @@ text_rq1 = (
     "Presented: An overall regression for all countries and then for each region: "
     "a regression plot, a pairwise country-correlation heatmap (Property Rights over time), "
     "and a time-evolution plot of yearly correlation within the region."
+)
+
+title_rq5 = "RQ5: How have key components of economic freedom evolved over time across regions?"
+text_rq5 = (
+    "This analysis compares regions over time using yearly averages. "
+    "First, plot how the average overall score changes each year for each region. "
+    "Second, shows a heatmap of the net change in key components from the first year to the last year."
 )
 
 # Initializing the Dash app
@@ -120,9 +146,70 @@ app.layout = dbc.Container(
             className="mb-5",
         ),
 
+        # Heatmap between regions
+        dbc.Row(
+            dbc.Col(html.H4("All Regions: Pairwise Region Correlation Heatmap", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                html.Img(
+                    src=img_regions,
+                    style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
         # Region blocks
         html.H3("Regional Breakdown", className="text-center text-primary mb-3"),
         dbc.Row(dbc.Col(region_cards, width=12)),
+
+        # Research Question 5 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq5, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq5, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+
+        # All Regions
+        dbc.Row(
+            dbc.Col(html.H4("Evolution of Overall Score by Region (Line Chart)", className="text-center"),
+                    width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                html.Img(
+                    src=img_line,
+                    style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # Heatmap between regions
+        dbc.Row(
+            dbc.Col(html.H4("Net Change in Components (Heatmap)", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                html.Img(
+                    src=img_heat,
+                    style={"maxWidth": "100%", "border": "1px solid #ddd", "borderRadius": "8px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+
     ],
     fluid=True,
 )
