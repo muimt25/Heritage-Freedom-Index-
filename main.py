@@ -115,6 +115,9 @@ avg_corr = df_corr_region["correlation"].mean()
 
 numerical_results = rq3.summarize_numerical_results(df_region)
 
+rq3_overall_corr = numerical_results["overall_correlation"]
+rq3_region_means = numerical_results["region_means"]
+
 # Figures
 rq3_fig_bar = rq3.plot_region_correlation_bar(df_corr_region)
 rq3_fig_trend = rq3.plot_region_trends(df_region)
@@ -310,8 +313,29 @@ app.layout = dbc.Container(
             ),
             className="mb-5",
         ),
-        # ------------------------------------------------
-
+        # RQ3 – Numerical results (same values as printed in console)
+        dbc.Row(
+            dbc.Col(
+                [
+                    html.P(
+                        f"Overall Correlation: {rq3_overall_corr:.3f}",
+                        className="text-center fw-bold"
+                    ),
+                    html.Pre(
+                        rq3_region_means.to_string(),
+                        style={
+                            "backgroundColor": "#f8f9fa",
+                            "padding": "10px",
+                            "border": "1px solid #ddd",
+                            "borderRadius": "6px",
+                            "fontSize": "14px",
+                        }
+                    ),
+                ],
+                width=12,
+            ),
+            className="mb-4",
+        ),
 
         # Research Question 4 header
         dbc.Row(

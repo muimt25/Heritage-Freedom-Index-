@@ -4,12 +4,12 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 
-from scipy.stats import linregress, alpha
+from scipy.stats import linregress
 
 
 def regression_strength(df: pd.DataFrame) -> dict:
-
     # Strength = Pearson r + regression R^2 + slope.
+
     x = df["property_rights"].astype(float).to_numpy()
     y = df["overall_score"].astype(float).to_numpy()
 
@@ -26,8 +26,8 @@ def regression_strength(df: pd.DataFrame) -> dict:
 
 
 def plot_regression(df: pd.DataFrame, title: str):
-
     # Seaborn regression plot (scatter + fitted line).
+
     stats = regression_strength(df)
 
     plt.figure(figsize=(8, 5))
@@ -41,7 +41,7 @@ def plot_regression(df: pd.DataFrame, title: str):
 
     ax.set_title(f"{title}\n(r={stats['r']:.3f}, R²={stats['r2']:.3f}, slope={stats['slope']:.3f})")
     ax.set_xlabel("Property Rights")
-    ax.set_ylabel("Overall Score (proxy for economic development)")
+    ax.set_ylabel("Overall Score")
 
     plt.tight_layout()
     return ax
@@ -66,9 +66,9 @@ def plot_region_pair_heatmap_property_rights(df: pd.DataFrame, title: str):
     return ax
 
 def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: str):
-
     # Heatmap of pairwise country correlations (Property Rights over time).
     # Each cell = correlation between two countries' time series within the region.
+
     pivot = df_region.pivot_table(
         index="index_year",
         columns="country",
@@ -86,9 +86,9 @@ def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: st
 
 
 def plot_yearly_correlation_evolution(df_region: pd.DataFrame, title: str):
-
     # For each year: correlation across countries between Property Rights and Overall Score.
     # Shows how the relationship evolves over time in that region.
+
     rows = []
     for year, g in df_region.groupby("index_year"):
         g = g.dropna(subset=["property_rights", "overall_score"])
@@ -97,13 +97,13 @@ def plot_yearly_correlation_evolution(df_region: pd.DataFrame, title: str):
         r = np.corrcoef(g["property_rights"].astype(float), g["overall_score"].astype(float))[0, 1]
         rows.append({"index_year": int(year), "r": float(r)})
 
-    out = pd.DataFrame(rows).sort_values("index_year")
+    result = pd.DataFrame(rows).sort_values("index_year")
 
     plt.figure(figsize=(8, 4))
-    ax = sns.lineplot(data=out, x="index_year", y="r", marker="o", linewidth=2, color="DarkBlue")
+    ax = sns.lineplot(data=result, x="index_year", y="r", marker="o", linewidth=2, color="DarkBlue")
     ax.set_title(title)
     ax.set_xlabel("Index Year")
-    ax.set_ylabel("Correlation r (Property Rights vs Overall Score)")
+    ax.set_ylabel("Correlation r")
     ax.axhline(0, linewidth=1)
     plt.tight_layout()
     return ax
