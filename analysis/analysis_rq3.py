@@ -9,9 +9,8 @@ import plotly.express as px
 # =========================
 
 def summarize_numerical_results(df_region):
-    """
-    Computes numerical summaries for report interpretation
-    """
+    #Computes numerical summaries for report interpretation
+    
     results = {}
 
     # Overall correlation
@@ -34,9 +33,8 @@ def summarize_numerical_results(df_region):
 
 
 def compute_region_correlation(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Computes correlation between Government Integrity and Rule of Law per region
-    """
+    #Computes correlation between Government Integrity and Rule of Law per region
+
     results = []
 
     for region, group in df.groupby("region"):
