@@ -94,10 +94,11 @@ def summarize_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
     )
 
 #Visualization 
+
 def plot_kmeans_clusters(df_clustered: pd.DataFrame):
-    """
-    Scatter plot of government-size clusters.
-    """
+    
+    # Scatter plot of government-size clusters.
+
 
     fig = px.scatter(
         df_clustered,
