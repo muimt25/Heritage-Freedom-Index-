@@ -83,9 +83,9 @@ def name_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarize_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
-    """
-    Returns average standardized government-size indicators for each cluster.
-    """
+
+    # Returns average standardized government-size indicators for each cluster.
+
     return (
         df_clustered
         .groupby("cluster_name")[["government_spending", "tax_burden"]]
