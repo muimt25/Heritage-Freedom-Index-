@@ -6,9 +6,9 @@ import plotly.express as px
 import analysis.data_modelling as dm
 
 
-# -----------------------------
+
 # Research Question 2:
-# -----------------------------
+
 title_rq2 = "Research Question 2: Can the government-size components be grouped using cluster analysis?"
 
 text_rq2 = (
@@ -20,14 +20,14 @@ text_rq2 = (
 rq2_plot_id = "government-size-clusters"
 
 
-# -----------------------------
+
 # Analysis
-# -----------------------------
+
 def run_kmeans_government_size(df_clean: pd.DataFrame, k: int = 3, iterations: int = 10) -> pd.DataFrame:
-    """
-    Runs a simple k-means clustering on standardized government-size indicators.
-    Returns the standardized dataframe with an extra cluster column.
-    """
+    
+    # Runs k-means clustering on standardized government-size indicators.
+
+
 
     gov_df = dm.government_size_indicators(df_clean) # Extracts government-size indicators from cleaned dataset
     gov_std = dm.standardize_government_size_indicators(gov_df) # Standardize indicators
@@ -93,7 +93,7 @@ def summarize_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
         .reset_index()
     )
 
-
+#Visualization 
 def plot_kmeans_clusters(df_clustered: pd.DataFrame):
     """
     Scatter plot of government-size clusters.
