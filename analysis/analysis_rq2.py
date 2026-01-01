@@ -35,7 +35,7 @@ def run_kmeans_government_size(df_clean: pd.DataFrame, k: int = 3, iterations: i
     X = gov_std[["government_spending", "tax_burden"]].values # Numeric matrix function for clustering
     cluster_centers = X[:k].copy() # Initialize cluster centers using first k observations
 
-    for _ in range(iterations): # Assigns observations to the nearest cluter and update centers
+    for _ in range(iterations): # Assigns observations to the nearest cluster and update centers
         clusters = []
 
         for point in X:
