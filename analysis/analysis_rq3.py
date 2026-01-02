@@ -4,14 +4,11 @@
 import pandas as pd
 import plotly.express as px
 
-# =========================
 # COMPUTATION FUNCTIONS
-# =========================
 
 def summarize_numerical_results(df_region):
-    """
-    Computes numerical summaries for report interpretation
-    """
+    #Computes numerical summaries for report interpretation
+    
     results = {}
 
     # Overall correlation
@@ -34,9 +31,8 @@ def summarize_numerical_results(df_region):
 
 
 def compute_region_correlation(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Computes correlation between Government Integrity and Rule of Law per region
-    """
+    #Computes correlation between Government Integrity and Rule of Law per region
+
     results = []
 
     for region, group in df.groupby("region"):
@@ -50,14 +46,12 @@ def compute_region_correlation(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(results)
 
 
-# =========================
-# VISUALIZATION FUNCTIONS
-# =========================
 
+# VISUALIZATION FUNCTIONS
 
 
 def plot_region_correlation_bar(df_corr: pd.DataFrame):
-    """Bar chart of regional correlations"""
+    #Bar chart of regional correlations
     fig = px.bar(
         df_corr,
         x="region",
@@ -70,7 +64,7 @@ def plot_region_correlation_bar(df_corr: pd.DataFrame):
 
 
 def plot_region_trends(df_region: pd.DataFrame):
-    """Line trend of Integrity vs Rule of Law over time"""
+    #Line trend of Integrity vs Rule of Law over time
     fig = px.line(
         df_region,
         x="index_year",
@@ -82,7 +76,7 @@ def plot_region_trends(df_region: pd.DataFrame):
 
 
 def plot_scatter_region(df_region: pd.DataFrame):
-    """Scatter plot showing relationship"""
+    #Scatter plot showing relationship
     fig = px.scatter(
         df_region,
         x="government_integrity",
@@ -95,7 +89,7 @@ def plot_scatter_region(df_region: pd.DataFrame):
 
 
 def plot_heatmap_region(df_region: pd.DataFrame):
-    """Heatmap correlation matrix by region"""
+    #Heatmap correlation matrix by region
     heatmap_data = (
         df_region.groupby("region")[["government_integrity", "property_rights"]]
         .corr()
