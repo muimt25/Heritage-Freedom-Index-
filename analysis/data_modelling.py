@@ -1,14 +1,10 @@
 # In this file we will be cleaning and modelling the dataset for further analysis
-
-
 import pandas as pd
 import numpy as np
+
 def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.DataFrame:
 
-    # Removing the duplicates
     df = df.drop_duplicates()
-
-    # Normalizing columns names
     df.columns = [col.strip().lower().replace(" ", "_") for col in df.columns]
 
     # Drop the unwanted the columns
@@ -31,12 +27,13 @@ def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.Data
 
     return df
 
-
 def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
-    metric_values = [
-        c for c in df.select_dtypes(include=[np.number]).columns
-        if c != "index_year"
-    ]
+
+    metric_values = []
+
+    for col in df.columns:
+        if df[col].dtype.kind in "if" and col != "index_year":
+            metric_values.append(col)
 
     countries = []
 
@@ -57,28 +54,6 @@ def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
     final_df = pd.DataFrame(countries)
 
     return final_df
-
-def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
-    #Prepares dataset for RQ analysis.
-    
-    rq_df = df[
-        ["country", "index_year", "government_integrity", "property_rights"]
-    ].dropna()
-
-    return rq_df
-
-def aggregate_by_region_year(df: pd.DataFrame) -> pd.DataFrame:
-    #Aggregates scores by region and year
-    
-    return (
-        df.groupby(["region", "index_year"])
-        .agg({
-            "government_integrity": "mean",
-            "property_rights": "mean"
-        })
-        .reset_index()
-    )
-# Helper functions for each RQ:
 
 def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
     # maps countries to macro regions (Heritage style)
@@ -151,18 +126,67 @@ def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=["region"])
     return df
 
-def get_rq_property_rights_df(df: pd.DataFrame) -> pd.DataFrame:
+# Helper functions for each RQ:
+def government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Selects and returns the government-size related indicators for cluster analysis.
+    """
+    return df[
+    [
+        "country",
+        "index_year",
+        "government_spending",
+        "tax_burden",
+    ]
+    ].copy()
 
-   # Minimal dataframe interface for the RQ: country, region, index_year, property_rights, overall_score
-    required = ["country", "index_year", "property_rights", "overall_score", "region"]
-    for col in required:
+def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Standardizes government-size indicators using z-score normalization.
+    """
+
+    df_std = df.copy()
+
+    for col in ["government_spending", "tax_burden"]:
+        mean = df_std[col].mean()
+        std = df_std[col].std()
+        df_std[col] = (df_std[col] - mean) / std
+
+    return df_std
+
+def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
+    # Prepares dataset for RQ analysis.
+
+    rq_df = df[
+        ["country", "index_year", "government_integrity", "property_rights"]
+    ].dropna()
+
+    return rq_df
+
+def aggregate_by_region_year(df: pd.DataFrame) -> pd.DataFrame:
+    # Aggregates scores by region and year
+
+    return (
+        df.groupby(["region", "index_year"])
+        .agg({
+            "government_integrity": "mean",
+            "property_rights": "mean"
+        })
+        .reset_index()
+    )
+
+# RQ1 Interface func
+def get_rq_property_rights_df(df: pd.DataFrame) -> pd.DataFrame:
+   # Required dataframe interface for the RQ1: country, region, index_year, property_rights, overall_score
+
+    required_cols = ["country", "index_year", "property_rights", "overall_score", "region"]
+    for col in required_cols:
         if col not in df.columns:
             raise ValueError(f"Missing required column: {col}")
 
-    out = df[required].copy()
-    out = out.dropna()
-    out = out.sort_values(["region", "country", "index_year"])
-    return out
+    result = df[required_cols].copy()
+    result = result.sort_values(["region", "country", "index_year"])
+    return result
 
 
 

@@ -7,11 +7,16 @@ import analysis.analysis_rq1 as rq1
 import analysis.data_modelling as dm
 import dash_bootstrap_components as dbc
 
-import matplotlib.pyplot as plt
-import analysis.analysis_rq5 as rq5
+import analysis.analysis_rq2 as rq2
+
+import analysis.analysis_rq3 as rq3
 
 from dash import dcc  # you need this for dcc.Graph
 import analysis.analysis_rq4 as rq4
+
+import matplotlib.pyplot as plt
+import analysis.analysis_rq5 as rq5
+
 
 PATH = "data/economic_freedom.csv"
 
@@ -89,6 +94,36 @@ for region in regions:
         )
     )
 
+#RQ2 figures
+clustered = rq2.run_kmeans_government_size(dataset, k=3)
+clustered_named = rq2.name_clusters(clustered)
+fig_rq2 = rq2.plot_kmeans_clusters(clustered_named)
+rq2_plot_id = "government-size-clusters"
+
+title_rq2 = rq2.title_rq2
+text_rq2 = rq2.text_rq2
+
+#RQ3 figures
+# Load & Prepare Data --------------------
+df_region = dm.aggregate_by_region_year(rq1_dataset)
+#prepare RQ dataset
+df_rq = dm.prepare_integrity_rule_of_law_df(rq1_dataset)
+
+# Computations
+df_corr_region = rq3.compute_region_correlation(df_region)
+avg_corr = df_corr_region["correlation"].mean()
+
+numerical_results = rq3.summarize_numerical_results(df_region)
+
+rq3_overall_corr = numerical_results["overall_correlation"]
+rq3_region_means = numerical_results["region_means"]
+
+# Figures
+rq3_fig_bar = rq3.plot_region_correlation_bar(df_corr_region)
+rq3_fig_trend = rq3.plot_region_trends(df_region)
+rq3_fig_scatter = rq3.plot_scatter_region(df_region)
+rq3_fig_heatmap = rq3.plot_heatmap_region(df_region)
+
 # RQ4 figures (Plotly)
 fig_rq4 = rq4.plot_regional_patterns(dataset)
 rq4_plot_id = "rq4-regional-patterns"
@@ -112,6 +147,12 @@ text_rq1 = (
     "Presented: An overall regression for all countries and then for each region: "
     "a regression plot, a pairwise country-correlation heatmap (Property Rights over time), "
     "and a time-evolution plot of yearly correlation within the region."
+)
+
+title_rq3 = "RQ3: What relationships exist between judicial effectiveness and rule of law within the index?"
+text_rq3 = (
+    "This analysis examines the relationship between government integrity and rule of law "
+    "at the regional level using correlation analysis and multiple visualizations."
 )
 
 title_rq4 = "RQ4: Are there noticeable regional or continental patterns in overall economic freedom scores?"
@@ -177,6 +218,124 @@ app.layout = dbc.Container(
         # Region blocks
         html.H3("Regional Breakdown", className="text-center text-primary mb-3"),
         dbc.Row(dbc.Col(region_cards, width=12)),
+
+        # Research Question 2 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq2, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq2, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    id=rq2_plot_id,
+                    figure=fig_rq2,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # Research Question 3 header
+        dbc.Row(
+            dbc.Col(html.H3(title_rq3, className="text-center text-primary"), width=12),
+            className="mb-3",
+        ),
+        dbc.Row(
+            dbc.Col(html.P(text_rq3, className="text-center lead"), width=12),
+            className="mb-4",
+        ),
+
+        # RQ3 – Bar chart
+        dbc.Row(
+            dbc.Col(html.H4("Regional Correlation (Bar Chart)", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    figure=rq3_fig_bar,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # RQ3 – Trend over time
+        dbc.Row(
+            dbc.Col(html.H4("Correlation Trends Over Time", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    figure=rq3_fig_trend,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # RQ3 – Scatter plot
+        dbc.Row(
+            dbc.Col(html.H4("Integrity vs Rule of Law (Scatter)", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    figure=rq3_fig_scatter,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+
+        # RQ3 – Heatmap
+        dbc.Row(
+            dbc.Col(html.H4("Regional Correlation Heatmap", className="text-center"), width=12),
+            className="mb-2",
+        ),
+        dbc.Row(
+            dbc.Col(
+                dcc.Graph(
+                    figure=rq3_fig_heatmap,
+                    style={"border": "1px solid #ddd", "borderRadius": "8px", "padding": "10px"},
+                ),
+                width=12,
+            ),
+            className="mb-5",
+        ),
+        # RQ3 – Numerical results (same values as printed in console)
+        dbc.Row(
+            dbc.Col(
+                [
+                    html.P(
+                        f"Overall Correlation: {rq3_overall_corr:.3f}",
+                        className="text-center fw-bold"
+                    ),
+                    html.Pre(
+                        rq3_region_means.to_string(),
+                        style={
+                            "backgroundColor": "#f8f9fa",
+                            "padding": "10px",
+                            "border": "1px solid #ddd",
+                            "borderRadius": "6px",
+                            "fontSize": "14px",
+                        }
+                    ),
+                ],
+                width=12,
+            ),
+            className="mb-4",
+        ),
 
         # Research Question 4 header
         dbc.Row(

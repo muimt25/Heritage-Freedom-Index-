@@ -3,7 +3,8 @@ import numpy as np
 
 
 def analyze_and_visualize(df: pd.DataFrame):
-    """Performs regional analysis and creates visualizations."""
+    # Performs regional analysis and creates visualizations.
+
     import matplotlib.pyplot as plt
     import seaborn as sns
     
