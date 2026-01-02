@@ -1,5 +1,5 @@
 
-#####################                  RQ4: Are there noticeable regional or continental patterns in overall economic freedom scores?          ############################
+# RQ4: Are there noticeable regional or continental patterns in overall economic freedom scores?          
 
 import pandas as pd          
 from pathlib import Path     
