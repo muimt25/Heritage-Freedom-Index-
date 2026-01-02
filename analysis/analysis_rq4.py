@@ -8,8 +8,7 @@ import plotly.express as px
 
 def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare regions
 
-    #This dicitionary links each region name to its csv file and the csv files contain the countires that belong to that region
-    # Region CSV files (official Heritage groupings)
+    # This dictionary links each region name to its csv file and the csv files contain the countries that belong to that region CSV files (official Heritage groupings)
   
     region_files = {
         "Americas": "Americas.csv",
@@ -59,7 +58,7 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
 
     regional_summary["overall_score"] = regional_summary["overall_score"].round(2)  # rounding to 2 decimals
 
-    # # Crreating a bar chart showing average scores by region
+    # Creating a bar chart showing average scores by region
     fig = px.bar(
         regional_summary,
         x="region",
@@ -74,7 +73,7 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
         template="plotly_white"
     )
 
-    fig.update_traces(textposition="outside")                     ## shows values above bars
+    fig.update_traces(textposition="outside")                     # shows values above bars
 
     return fig
 

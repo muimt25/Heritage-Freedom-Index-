@@ -9,13 +9,12 @@ import plotly.express as px
 def summarize_numerical_results(df_region):
     #Computes numerical summaries for report interpretation
     
-    results = {}
-
-    # Overall correlation
-    results["overall_correlation"] = (
+    results = {"overall_correlation": (
         df_region["government_integrity"]
         .corr(df_region["property_rights"])
-    )
+    )}
+
+    # Overall correlation
 
     # Regional averages
     region_means = (

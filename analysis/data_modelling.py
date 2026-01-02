@@ -128,9 +128,8 @@ def add_region_column(df: pd.DataFrame) -> pd.DataFrame:
 
 # Helper functions for each RQ:
 def government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Selects and returns the government-size related indicators for cluster analysis.
-    """
+    # Selects and returns the government-size related indicators for cluster analysis.
+
     return df[
     [
         "country",
@@ -141,9 +140,7 @@ def government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
     ].copy()
 
 def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Standardizes government-size indicators using z-score normalization.
-    """
+    # Standardizes government-size indicators using z-score normalization.
 
     df_std = df.copy()
 
@@ -187,6 +184,40 @@ def get_rq_property_rights_df(df: pd.DataFrame) -> pd.DataFrame:
     result = df[required_cols].copy()
     result = result.sort_values(["region", "country", "index_year"])
     return result
+
+#RQ2 Interface func
+def get_numeric_components(df: pd.DataFrame, year_col: str = "index_year") -> list[str]:
+    # Returns numeric component columns, excluding the year column (panel time axis).
+    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+    return [c for c in numeric_cols if c != year_col]
+
+def compute_region_year_trends(
+    df: pd.DataFrame,
+    components: list[str],
+    region_col: str = "region",
+    year_col: str = "index_year",
+) -> pd.DataFrame:
+    # Aggregates panel data into region-year mean trends for each numeric component.
+    trends = df.groupby([region_col, year_col])[components].mean().reset_index()
+    return trends
+
+
+def compute_start_end_changes(
+    trends: pd.DataFrame,
+    components: list[str],
+    region_col: str = "region",
+    year_col: str = "index_year",
+) -> tuple[tuple[int, int], pd.DataFrame]:
+
+    start_year = int(trends[year_col].min())
+    end_year = int(trends[year_col].max())
+
+    start = trends[trends[year_col] == start_year].set_index(region_col)[components]
+    end = trends[trends[year_col] == end_year].set_index(region_col)[components]
+
+    changes = end - start
+    return (start_year, end_year), changes
+
 
 
 

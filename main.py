@@ -100,9 +100,6 @@ clustered_named = rq2.name_clusters(clustered)
 fig_rq2 = rq2.plot_kmeans_clusters(clustered_named)
 rq2_plot_id = "government-size-clusters"
 
-title_rq2 = rq2.title_rq2
-text_rq2 = rq2.text_rq2
-
 #RQ3 figures
 # Load & Prepare Data --------------------
 df_region = dm.aggregate_by_region_year(rq1_dataset)
@@ -147,6 +144,14 @@ text_rq1 = (
     "Presented: An overall regression for all countries and then for each region: "
     "a regression plot, a pairwise country-correlation heatmap (Property Rights over time), "
     "and a time-evolution plot of yearly correlation within the region."
+)
+
+# Research Question 2:
+title_rq2 = "Research Question 2: Can the government-size components be grouped using cluster analysis?"
+
+text_rq2 = (
+    "This visualization clusters country–year observations based on standardized "
+    "government spending and tax burden, highlighting distinct government-size profiles."
 )
 
 title_rq3 = "RQ3: What relationships exist between judicial effectiveness and rule of law within the index?"
