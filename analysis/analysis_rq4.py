@@ -1,20 +1,9 @@
 
-"""
-Are there noticeable regional or continental patterns in overall economic freedom scores?
-"""
+#####################                  RQ4: Are there noticeable regional or continental patterns in overall economic freedom scores?          ############################
 
-""" 
-Method:
-    - Use group-cleaned dataset (df)
-    - Build country → region mapping from Heritage region CSV files
-    - Aggregate average overall score by region
-    - Visualize using Plotly bar chart 
-"""
-
-
-import pandas as pd          # to work with dataset
-from pathlib import Path     # Helps Python find files inside folders without changing the working directory often
-import plotly.express as px  #for visualisation
+import pandas as pd          
+from pathlib import Path     
+import plotly.express as px 
 
 
 def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare regions
@@ -32,11 +21,11 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
 
     # Build country → region mapping
    
-    country_to_region = {} ## Creating an empty dictionary that will store country and its region for all CSV files
+    country_to_region = {} ## store country to region mapping
 
 
-    for region, filename in region_files.items():     ## Dictionary where the key is the region name and the value is the CSV file name  and
-                                                      ## .items() is used because we need both the region name and the file name at the same time
+    for region, filename in region_files.items():     # Dictionary where the key is the region name and the value is the CSV file name  and
+                                                    
 
 
         path = Path("data/regions") / filename
@@ -49,14 +38,14 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
         )
 
         # Map each country to its region
-        for country in region_df["Country"].unique():    ## unique() to get each country only once
+        for country in region_df["Country"].unique():   
             country_to_region[country] = region
 
     # Apply region labels to cleaned dataset
  
-    df = df.copy()                                       ## Creating a copy of the dataset to avoid changing the original data
-    df["region"] = df["country"].map(country_to_region)  ## Add a new column with region names using the country-to-region mapping
-    df = df.dropna(subset=["region"])                    ## Drop countries without region match
+    df = df.copy()                                       # work on a copy of dataset
+    df["region"] = df["country"].map(country_to_region)  # Add region column
+    df = df.dropna(subset=["region"])                    # Drop countries without region match
 
     
     # Aggregate: average overall score by region
@@ -68,7 +57,7 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
         .sort_values(by="overall_score", ascending=False)
     )
 
-    regional_summary["overall_score"] = regional_summary["overall_score"].round(2)  ## rounding to 2 decimals for ease
+    regional_summary["overall_score"] = regional_summary["overall_score"].round(2)  # rounding to 2 decimals
 
     # # Crreating a bar chart showing average scores by region
     fig = px.bar(
