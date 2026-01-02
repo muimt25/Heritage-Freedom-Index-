@@ -27,7 +27,6 @@ def clean_heritage_dataset(df: pd.DataFrame, max_zero_count: int = 5) -> pd.Data
 
     return df
 
-
 def track_zero_values(df: pd.DataFrame) -> pd.DataFrame:
 
     metric_values = []
@@ -156,9 +155,7 @@ def standardize_government_size_indicators(df: pd.DataFrame) -> pd.DataFrame:
     return df_std
 
 def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Prepares dataset for RQ analysis.
-    """
+    # Prepares dataset for RQ analysis.
 
     rq_df = df[
         ["country", "index_year", "government_integrity", "property_rights"]
@@ -167,9 +164,8 @@ def prepare_integrity_rule_of_law_df(df: pd.DataFrame) -> pd.DataFrame:
     return rq_df
 
 def aggregate_by_region_year(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Aggregates scores by region and year
-    """
+    # Aggregates scores by region and year
+
     return (
         df.groupby(["region", "index_year"])
         .agg({
