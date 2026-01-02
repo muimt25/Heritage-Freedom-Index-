@@ -57,10 +57,9 @@ def run_kmeans_government_size(df_clean: pd.DataFrame, k: int = 3, iterations: i
 
 
 def name_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
-    """
-    Adds a cluster name column (Small / Medium / Big government size)
-    based on average standardized indicator values.
-    """
+   
+    # Adds a cluster name column (Small / Medium / Big government size) based on average standardized indicator values.
+    
 
     cluster_means = ( # Mean indicator value for each cluster
         df_clustered
