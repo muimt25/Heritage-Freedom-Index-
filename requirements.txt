@@ -8,5 +8,3 @@ dash-bootstrap-components
 matplotlib
 tabulate
 seaborn
-CountryInfo
-statsmodels

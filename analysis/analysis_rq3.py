@@ -27,8 +27,6 @@ def summarize_numerical_results(df_region):
 
     return results
 
-
-
 def compute_region_correlation(df: pd.DataFrame) -> pd.DataFrame:
     #Computes correlation between Government Integrity and Rule of Law per region
 
@@ -44,11 +42,7 @@ def compute_region_correlation(df: pd.DataFrame) -> pd.DataFrame:
 
     return pd.DataFrame(results)
 
-
-
 # VISUALIZATION FUNCTIONS
-
-
 def plot_region_correlation_bar(df_corr: pd.DataFrame):
     #Bar chart of regional correlations
     fig = px.bar(
@@ -59,6 +53,7 @@ def plot_region_correlation_bar(df_corr: pd.DataFrame):
         labels={"correlation": "Correlation Coefficient"},
         color="region"
     )
+    fig.update_layout(title_font_size=22)
     return fig
 
 
@@ -71,6 +66,7 @@ def plot_region_trends(df_region: pd.DataFrame):
         facet_col="region",
         title="Regional Trends: Government Integrity vs Rule of Law",
     )
+    fig.update_layout(title_font_size=22)
     return fig
 
 
@@ -84,6 +80,7 @@ def plot_scatter_region(df_region: pd.DataFrame):
         trendline="ols",
         title="Government Integrity vs Rule of Law (Regional)"
     )
+    fig.update_layout(title_font_size=22)
     return fig
 
 
@@ -99,6 +96,7 @@ def plot_heatmap_region(df_region: pd.DataFrame):
         heatmap_data,
         title="Correlation Heatmap by Region"
     )
+    fig.update_layout(title_font_size=22)
     return fig
 
 

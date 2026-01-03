@@ -1,14 +1,11 @@
 import pandas as pd
-
 from analysis.data_modelling import (
     get_numeric_components,
     compute_region_year_trends,
     compute_start_end_changes,
 )
-
 import matplotlib.pyplot as plt
 import seaborn as sns
-
 
 def plot_overall_score_trends(
     trends: pd.DataFrame,
@@ -17,6 +14,7 @@ def plot_overall_score_trends(
     year_col: str = "index_year",
     score_col: str = "overall_score",
 ):
+    #Generate an overview of the evolution over time
     fig, ax = plt.subplots(figsize=(14, 7))
     for region in trends[region_col].unique():
         data = trends[trends[region_col] == region]
@@ -28,7 +26,6 @@ def plot_overall_score_trends(
             label=str(region),
             markersize=4,
         )
-
     ax.set_xlabel("Year", fontsize=13)
     ax.set_ylabel("Average Overall Score", fontsize=13)
     ax.set_title(
@@ -41,16 +38,14 @@ def plot_overall_score_trends(
     fig.tight_layout()
     return ax
 
-
 def plot_component_change_heatmap(
     changes: pd.DataFrame,
     years: tuple[int, int],
     score_col: str = "overall_score",
 ):
-    # Heatmap: net change in component scores per region (end - start).
+    #Heatmap: net change in component scores per region.
     component_cols = [c for c in changes.columns if c != score_col]
-
-    fig, ax = plt.subplots(figsize=(14, 8))
+    fig, ax = plt.subplots(figsize=(13, 7))
     sns.heatmap(
         changes[component_cols],
         annot=True,
@@ -61,7 +56,6 @@ def plot_component_change_heatmap(
         cbar_kws={"label": "Change in Score Points"},
         ax=ax,
     )
-
     ax.set_title(
         f"Net Change in Economic Freedom Components ({years[0]}–{years[1]})",
         fontsize=15,
@@ -71,18 +65,13 @@ def plot_component_change_heatmap(
     fig.tight_layout()
     return ax
 
-
 def analyze_and_visualize(df: pd.DataFrame):
-    # Performs regional aggregation + produces the same two plots as the original 5th analysis.
-
+    #Performs regional aggregation
     sns.set_theme(style="whitegrid")
-
     components = get_numeric_components(df, year_col="index_year")
     trends = compute_region_year_trends(df, components, region_col="region", year_col="index_year")
     years, changes = compute_start_end_changes(trends, components, region_col="region", year_col="index_year")
-
     ax1 = plot_overall_score_trends(trends, years, region_col="region", year_col="index_year", score_col="overall_score")
     ax2 = plot_component_change_heatmap(changes, years, score_col="overall_score")
-
     return ax1, ax2
 

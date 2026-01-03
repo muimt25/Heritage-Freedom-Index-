@@ -30,7 +30,7 @@ def plot_regression(df: pd.DataFrame, title: str):
 
     stats = regression_strength(df)
 
-    plt.figure(figsize=(8, 5))
+    plt.figure(figsize=(7, 4))
     ax = sns.regplot(
         data=df,
         x="property_rights",
@@ -39,10 +39,10 @@ def plot_regression(df: pd.DataFrame, title: str):
         line_kws={"color": "red", "linewidth": 2},
     )
 
-    ax.set_title(f"{title}\n(r={stats['r']:.3f}, R²={stats['r2']:.3f}, slope={stats['slope']:.3f})")
-    ax.set_xlabel("Property Rights")
-    ax.set_ylabel("Overall Score")
-
+    ax.set_title(f"{title}\n(r={stats['r']:.3f}, R²={stats['r2']:.3f}, slope={stats['slope']:.3f})", fontsize= 8)
+    ax.set_xlabel("Property Rights", fontsize= 5)
+    ax.set_ylabel("Overall Score", fontsize= 5)
+    ax.tick_params(axis="both", labelsize= 5)
     plt.tight_layout()
     return ax
 
@@ -58,16 +58,11 @@ def plot_region_pair_heatmap_property_rights(df: pd.DataFrame, title: str):
     )
 
     corr = pivot.corr(min_periods=2)
-
-    plt.figure(figsize=(9, 7))
-    ax = sns.heatmap(corr, cmap="coolwarm", center=0, square=True, linewidths=.5)
-    ax.set_title(title)
-    plt.tight_layout()
-    return ax
+    plt.figure(figsize=(7, 4))
+    return draw_correlation_heatmap(corr, title)
 
 def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: str):
-    # Heatmap of pairwise country correlations (Property Rights over time).
-    # Each cell = correlation between two countries' time series within the region.
+    # Heatmap of pairwise country correlations (Property Rights over time) and Each cell = correlation between two countries' time series within the region.
 
     pivot = df_region.pivot_table(
         index="index_year",
@@ -77,17 +72,41 @@ def plot_country_pair_heatmap_property_rights(df_region: pd.DataFrame, title: st
     )
 
     corr = pivot.corr(min_periods=2)
+    plt.figure(figsize=(7, 4.5))
+    return draw_correlation_heatmap(corr, title)
 
-    plt.figure(figsize=(10, 8))
-    ax = sns.heatmap(corr, cmap="coolwarm", center=0, square=True, linewidths=.5)
-    ax.set_title(title)
+def draw_correlation_heatmap(corr: pd.DataFrame, title: str):
+    ax = sns.heatmap(
+        corr,
+        cmap="coolwarm",
+        center=0,
+        linewidths=.5
+    )
+
+    ax.set_title(title, fontsize=8)
+
+    ax.set_xticklabels(
+        ax.get_xticklabels(),
+        fontsize=5,
+        rotation=45,
+        ha="right"
+    )
+
+    ax.set_yticklabels(
+        ax.get_yticklabels(),
+        fontsize=5
+    )
+
+    cbar = ax.collections[0].colorbar
+    cbar.ax.tick_params(labelsize=5)
+
     plt.tight_layout()
     return ax
 
 
+
 def plot_yearly_correlation_evolution(df_region: pd.DataFrame, title: str):
-    # For each year: correlation across countries between Property Rights and Overall Score.
-    # Shows how the relationship evolves over time in that region.
+    # For each year: correlation across countries between Property Rights and Overall Score and Shows how the relationship evolves over time in that region.
 
     rows = []
     for year, g in df_region.groupby("index_year"):
@@ -99,11 +118,12 @@ def plot_yearly_correlation_evolution(df_region: pd.DataFrame, title: str):
 
     result = pd.DataFrame(rows).sort_values("index_year")
 
-    plt.figure(figsize=(8, 4))
+    plt.figure(figsize=(7, 4))
     ax = sns.lineplot(data=result, x="index_year", y="r", marker="o", linewidth=2, color="DarkBlue")
-    ax.set_title(title)
-    ax.set_xlabel("Index Year")
-    ax.set_ylabel("Correlation r")
+    ax.set_title(title, fontsize=8)
+    ax.set_xlabel("Index Year", fontsize= 5)
+    ax.set_ylabel("Correlation r", fontsize= 5)
+    ax.tick_params(axis="both", labelsize=5)
     ax.axhline(0, linewidth=1)
     plt.tight_layout()
     return ax

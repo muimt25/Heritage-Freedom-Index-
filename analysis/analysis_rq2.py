@@ -37,11 +37,6 @@ def run_kmeans_government_size(df_clean: pd.DataFrame, k: int = 3, iterations: i
 
 
 def name_clusters(df_clustered: pd.DataFrame) -> pd.DataFrame:
-    """
-    Adds a cluster name column (Small / Medium / Big government size)
-    based on average standardized indicator values.
-    """
-
     cluster_means = ( # Mean indicator value for each cluster
         df_clustered
         .groupby("cluster")[["government_spending", "tax_burden"]]
@@ -94,9 +89,10 @@ def plot_kmeans_clusters(df_clustered: pd.DataFrame):
     fig.update_traces(marker=dict(size=8)) # Adjust visual appearance for readability
     fig.update_layout(
         template="plotly_white",
-        title_font_size=40,
-        legend_title_font_size=28,
-        legend_font_size=28,
+        title=dict(font=dict(size=22)),
+        xaxis=dict(title_font=dict(size=14), tickfont=dict(size=14),),
+        yaxis=dict(title_font=dict(size=14),tickfont=dict(size=14),),
+        legend=dict(title_font=dict(size=14),font=dict(size=14),),
     )
 
     return fig

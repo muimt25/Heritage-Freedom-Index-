@@ -72,8 +72,7 @@ def plot_regional_patterns(df: pd.DataFrame):  #defining the function to compare
         },
         template="plotly_white"
     )
-
+    fig.update_layout(title_font_size=22)
     fig.update_traces(textposition="outside")                     # shows values above bars
-
     return fig
 
