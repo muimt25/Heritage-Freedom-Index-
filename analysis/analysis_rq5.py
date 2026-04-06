@@ -1,11 +1,13 @@
 import pandas as pd
-from analysis.data_modelling import (
-    get_numeric_components,
-    compute_region_year_trends,
-    compute_start_end_changes,
-)
 import matplotlib.pyplot as plt
 import seaborn as sns
+
+from analysis.data_modelling import (
+    compute_region_year_trends,
+    compute_start_end_changes,
+    get_numeric_components,
+)
+
 
 def plot_overall_score_trends(
     trends: pd.DataFrame,
@@ -14,39 +16,31 @@ def plot_overall_score_trends(
     year_col: str = "index_year",
     score_col: str = "overall_score",
 ):
-    #Generate an overview of the evolution over time
-    fig, ax = plt.subplots(figsize=(14, 7))
-    for region in trends[region_col].unique():
-        data = trends[trends[region_col] == region]
-        ax.plot(
-            data[year_col],
-            data[score_col],
-            marker="o",
-            linewidth=2.5,
-            label=str(region),
-            markersize=4,
-        )
-    ax.set_xlabel("Year", fontsize=13)
-    ax.set_ylabel("Average Overall Score", fontsize=13)
-    ax.set_title(
-        f"Evolution of Overall Economic Freedom by Region ({years[0]}–{years[1]})",
-        fontsize=15,
-        fontweight="bold",
+    plt.figure(figsize=(10, 5))
+    ax = sns.lineplot(
+        data=trends,
+        x=year_col,
+        y=score_col,
+        hue=region_col,
+        marker="o",
     )
-    ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
-    ax.grid(alpha=0.3)
-    fig.tight_layout()
+    ax.set_title(f"Evolution of Overall Economic Freedom by Region ({years[0]}-{years[1]})", fontsize=10)
+    ax.set_xlabel("Year", fontsize=9)
+    ax.set_ylabel("Average Overall Score", fontsize=9)
+    ax.tick_params(axis="both", labelsize=8)
+    ax.legend(title="Region", fontsize=8, title_fontsize=8)
+    plt.tight_layout()
     return ax
+
 
 def plot_component_change_heatmap(
     changes: pd.DataFrame,
     years: tuple[int, int],
     score_col: str = "overall_score",
 ):
-    #Heatmap: net change in component scores per region.
-    component_cols = [c for c in changes.columns if c != score_col]
-    fig, ax = plt.subplots(figsize=(13, 7))
-    sns.heatmap(
+    component_cols = [col for col in changes.columns if col != score_col]
+    plt.figure(figsize=(10, 5))
+    ax = sns.heatmap(
         changes[component_cols],
         annot=True,
         fmt=".1f",
@@ -54,24 +48,26 @@ def plot_component_change_heatmap(
         center=0,
         linewidths=0.5,
         cbar_kws={"label": "Change in Score Points"},
-        ax=ax,
     )
-    ax.set_title(
-        f"Net Change in Economic Freedom Components ({years[0]}–{years[1]})",
-        fontsize=15,
-        fontweight="bold",
-    )
-    plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
-    fig.tight_layout()
+    ax.set_title(f"Net Change in Economic Freedom Components ({years[0]}-{years[1]})", fontsize=10)
+    ax.set_xlabel("Component", fontsize=9)
+    ax.set_ylabel("Region", fontsize=9)
+    ax.tick_params(axis="x", labelrotation=45, labelsize=8)
+    ax.tick_params(axis="y", labelsize=8)
+    plt.tight_layout()
     return ax
 
+
 def analyze_and_visualize(df: pd.DataFrame):
-    #Performs regional aggregation
-    sns.set_theme(style="whitegrid")
     components = get_numeric_components(df, year_col="index_year")
     trends = compute_region_year_trends(df, components, region_col="region", year_col="index_year")
     years, changes = compute_start_end_changes(trends, components, region_col="region", year_col="index_year")
-    ax1 = plot_overall_score_trends(trends, years, region_col="region", year_col="index_year", score_col="overall_score")
-    ax2 = plot_component_change_heatmap(changes, years, score_col="overall_score")
-    return ax1, ax2
-
+    fig_line = plot_overall_score_trends(
+        trends,
+        years,
+        region_col="region",
+        year_col="index_year",
+        score_col="overall_score",
+    )
+    fig_heat = plot_component_change_heatmap(changes, years, score_col="overall_score")
+    return fig_line, fig_heat
